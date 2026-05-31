@@ -1,0 +1,38 @@
+.show-turbowarp-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  padding: 8px 14px;
+  border-radius: 20px;
+  background: #ff4c4c;
+  color: #ffffff !important;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1;
+  text-decoration: none !important;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: background 0.15s ease, transform 0.05s ease;
+}
+
+.show-turbowarp-button:hover {
+  background: #e63c3c;
+}
+
+.show-turbowarp-button:active {
+  transform: scale(0.97);
+}
+
+/* 作品タイトルの隣に並べる場合 */
+.show-turbowarp-button.inline {
+  margin: 8px 0 0 0;
+}
+
+/* タイトルが見つからない場合の固定表示 */
+.show-turbowarp-button.floating {
+  position: fixed;
+  top: 60px;
+  right: 16px;
+  z-index: 9999;
+}
