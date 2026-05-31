@@ -24,9 +24,10 @@
   transform: scale(0.97);
 }
 
-/* 作品タイトルの隣に並べる場合 */
+/* 「リミックス」ボタンや作品タイトルの隣に並べる場合 */
 .show-turbowarp-button.inline {
-  margin: 8px 0 0 0;
+  margin: 0 8px 0 0;
+  vertical-align: middle;
 }
 
 /* タイトルが見つからない場合の固定表示 */

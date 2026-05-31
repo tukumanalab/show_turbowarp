@@ -22,7 +22,35 @@ function createLink(projectId) {
   return link;
 }
 
-// リンクを差し込む。既にあれば ID だけ更新する。
+// リンクを実際に DOM へ置く。優先順位:
+//   1. 「リミックス」ボタン (.remix-button) の左隣
+//   2. 作品タイトルの隣
+//   3. 画面右上の固定表示
+// 監視ループとの競合を避けるため、DOM 変更中は observer を一時停止する。
+function placeLink(link) {
+  if (observer) observer.disconnect();
+
+  const remixButton = document.querySelector(".remix-button");
+  if (remixButton && remixButton.parentElement) {
+    link.classList.remove("floating");
+    link.classList.add("inline");
+    remixButton.parentElement.insertBefore(link, remixButton);
+  } else {
+    const titleEl = document.querySelector(".project-title, [class*='project-title']");
+    if (titleEl && titleEl.parentElement) {
+      link.classList.remove("floating");
+      link.classList.add("inline");
+      titleEl.parentElement.appendChild(link);
+    } else {
+      link.classList.add("floating");
+      document.body.appendChild(link);
+    }
+  }
+
+  if (observer) observer.observe(document.body, { childList: true, subtree: true });
+}
+
+// リンクを差し込む。既にあれば href を更新し、必要なら左隣へ並べ直す。
 function insertLink() {
   const projectId = getProjectId();
 
@@ -32,23 +60,18 @@ function insertLink() {
     return;
   }
 
+  const remixButton = document.querySelector(".remix-button");
   const existing = document.getElementById(BUTTON_ID);
   if (existing) {
     existing.href = `https://turbowarp.org/${projectId}`;
+    // リミックスボタンが後から現れて、まだ左隣に並んでいなければ並べ直す。
+    if (remixButton && remixButton.previousElementSibling !== existing) {
+      placeLink(existing);
+    }
     return;
   }
 
-  const link = createLink(projectId);
-
-  // 作品タイトルの近くに置けるなら置く。なければ固定表示にフォールバック。
-  const titleEl = document.querySelector(".project-title, [class*='project-title']");
-  if (titleEl && titleEl.parentElement) {
-    link.classList.add("inline");
-    titleEl.parentElement.appendChild(link);
-  } else {
-    link.classList.add("floating");
-    document.body.appendChild(link);
-  }
+  placeLink(createLink(projectId));
 }
 
 // SPA 内の URL 変化を検知する。
@@ -72,9 +95,14 @@ for (const method of ["pushState", "replaceState"]) {
 window.addEventListener("tw-locationchange", onPossibleNavigation);
 window.addEventListener("popstate", onPossibleNavigation);
 
-// DOM の再描画（タイトルが後から差し込まれる等）にも追従する。
+// DOM の再描画（リミックスボタンが後から差し込まれる等）にも追従する。
 const observer = new MutationObserver(() => {
-  if (getProjectId() && !document.getElementById(BUTTON_ID)) {
+  if (!getProjectId()) return;
+  const link = document.getElementById(BUTTON_ID);
+  const remixButton = document.querySelector(".remix-button");
+  // ボタンが無い、またはリミックスボタンの左隣に並んでいない場合だけ挿し直す。
+  // 並んでいれば何もしないので、無限ループにはならない。
+  if (!link || (remixButton && remixButton.previousElementSibling !== link)) {
     insertLink();
   }
 });
